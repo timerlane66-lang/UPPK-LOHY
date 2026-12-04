@@ -23,7 +23,8 @@ jobs:
 
       - name: Prepare P4A & Spec
         run: |
-          git clone --depth 1 --branch release-2023.09.16 https://github.com p4a_stable
+          REPO="https://github.com"
+          git clone --depth 1 --branch release-2023.09.16 "$REPO/kivy/python-for-android.git" p4a_stable
           cat << 'EOF' > buildozer.spec
           [app]
           title = UPPK Simulator
