@@ -41,15 +41,14 @@ jobs:
           printf "android.accept_sdk_license = True\n" >> buildozer.spec
           printf "[buildozer]\n" >> buildozer.spec
           printf "log_level = 2\n" >> buildozer.spec
-          printf "warn_on_root = 1\n" >> buildozer.spec
+          printf "warn_on_root = 0\n" >> buildozer.spec
 
       - name: Build APK
         run: |
-          yes | buildozer android debug > build.log 2>&1 || (tail -n 45 build.log && exit 1)
+          buildozer android debug > build.log 2>&1 || (grep -B 25 "Command failed:" build.log || tail -n 30 build.log; exit 1)
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: uppk-apk
           path: bin/*.apk
-          
