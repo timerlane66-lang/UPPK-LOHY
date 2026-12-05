@@ -43,12 +43,16 @@ jobs:
           printf "log_level = 2\n" >> buildozer.spec
           printf "warn_on_root = 0\n" >> buildozer.spec
 
-      - name: Build APK
+      - name: Accept SDK licenses & Build APK
         run: |
-          buildozer android debug > build.log 2>&1 || (grep -B 25 "Command failed:" build.log || tail -n 30 build.log; exit 1)
+          mkdir -p ~/.buildozer/android/platform/android-sdk/licenses
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > ~/.buildozer/android/platform/android-sdk/licenses/android-sdk-license
+          printf "\n84831b9409646a918e30573bab4c9c91346d8abd" > ~/.buildozer/android/platform/android-sdk/licenses/android-sdk-preview-license
+          buildozer android debug > build.log 2>&1 || (grep -C 20 "FAILURE:" build.log || grep -B 65 "Command failed:" build.log; exit 1)
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: uppk-apk
           path: bin/*.apk
+          
