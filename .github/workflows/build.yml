@@ -35,21 +35,17 @@ jobs:
           printf "orientation = portrait\n" >> buildozer.spec
           printf "fullscreen = 0\n" >> buildozer.spec
           printf "android.archs = arm64-v8a\n" >> buildozer.spec
-          printf "android.api = 34\n" >> buildozer.spec
+          printf "android.api = 33\n" >> buildozer.spec
           printf "android.minapi = 21\n" >> buildozer.spec
-          printf "android.build_tools_version = 34.0.0\n" >> buildozer.spec
+          printf "android.ndk = 25b\n" >> buildozer.spec
           printf "android.accept_sdk_license = True\n" >> buildozer.spec
           printf "[buildozer]\n" >> buildozer.spec
-          printf "log_level = 1\n" >> buildozer.spec
+          printf "log_level = 2\n" >> buildozer.spec
           printf "warn_on_root = 1\n" >> buildozer.spec
 
       - name: Build APK
         run: |
-          yes | buildozer android debug || true
-          yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --licenses || true
-          yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager "build-tools;34.0.0" || true
-          yes | buildozer android debug
+          yes | buildozer android debug > build.log 2>&1 || (tail -n 45 build.log && exit 1)
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
